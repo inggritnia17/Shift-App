@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+    <title>Shift Guard Management - PWA</title>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/manifest.json">
+    
+    <!-- Theme Colors -->
+    <meta name="theme-color" content="#5D5CDE">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Shift Guard">
+    
+    <!-- iOS Icons -->
+    <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTgwIiBoZWlnaHQ9IjE4MCIgdmlld0JveD0iMCAwIDE4MCAxODAiIGZpbGw9IiM1RDVDREUiPjxwYXRoIGQ9Im04OC4zOCAxMy40Mi0yLjM0LTIuNDktNDkuMzYuNDYxLTEwLjc2LTUuMTc3LTYuODYxNy4zMi0yMjZ1MTMuNjV1LjY0Ii8+PC9zdmc+">
+    
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgZmlsbD0iIzVENUNERSI+PHBhdGggZD0iTTE2IDNhMTMgMTMgMCAwIDAtMTMgMTMgMTMgMTMgMCAwIDAgMTMgMTMgMTMgMTMgMCAwIDAgMTMtMTMgMTMgMTMgMCAwIDAtMTMtMTN6bTAgNGE0IDQgMCAwIDEgNCA0IDQgNCAwIDAgMS00IDQgNCA0IDAgMCAxLTQtNCA0IDQgMCAwIDEgNC00eiIvPjwvc3ZnPg==">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="Sistem manajemen shift satpam real-time dengan PWA. Kelola jadwal, permintaan ganti shift, dan laporan kehadiran dengan mudah.">
+    <meta name="keywords" content="shift guard, manajemen shift, satpam, PWA, real-time, jadwal kerja">
+    <meta name="author" content="Shift Guard Management System">
+    
+    <!-- Open Graph -->
+    <meta property="og:title" content="Shift Guard Management - PWA">
+    <meta property="og:description" content="Sistem manajemen shift satpam real-time dengan fitur PWA lengkap">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Shift Guard">
+    
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Shift Guard Management">
+    <meta name="twitter:description" content="Sistem manajemen shift satpam real-time">
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+    
+    <!-- PWA Installation Script -->
+    <script>
+      // Register service worker
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js')
+            .then((registration) => {
+              console.log('SW registered: ', registration);
+            })
+            .catch((registrationError) => {
+              console.log('SW registration failed: ', registrationError);
+            });
+        });
+      }
+
+      // PWA Install prompt
+      let deferredPrompt;
+      
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        
+        // Show install banner
+        const installBanner = document.createElement('div');
+        installBanner.id = 'installBanner';
+        installBanner.style.cssText = `
+          position: fixed;
+          bottom: 16px;
+          left: 16px;
+          right: 16px;
+          background: white;
+          border-radius: 12px;
+          padding: 16px;
+          box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+          z-index: 1000;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          max-width: 400px;
+          margin: 0 auto;
+        `;
+        
+        installBanner.innerHTML = `
+          <div style="display: flex; align-items: center;">
+            <div style="width: 40px; height: 40px; background: #5D5CDE; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-right: 12px;">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="white">
+                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+            </div>
+            <div>
+              <div style="font-weight: 600; color: #1f2937; font-size: 14px;">Instal Aplikasi</div>
+              <div style="color: #6b7280; font-size: 12px;">Akses lebih cepat dari home screen</div>
+            </div>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button id="dismissInstall" style="color: #6b7280; background: none; border: none; cursor: pointer;">✕</button>
+            <button id="installApp" style="background: #5D5CDE; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-size: 12px; cursor: pointer;">Instal</button>
+          </div>
+        `;
+        
+        document.body.appendChild(installBanner);
+        
+        document.getElementById('installApp').addEventListener('click', () => {
+          if (deferredPrompt) {
+            deferredPrompt.prompt();
+            deferredPrompt.userChoice.then((choiceResult) => {
+              if (choiceResult.outcome === 'accepted') {
+                console.log('User accepted the install prompt');
+              }
+              deferredPrompt = null;
+              installBanner.remove();
+            });
+          }
+        });
+        
+        document.getElementById('dismissInstall').addEventListener('click', () => {
+          installBanner.remove();
+        });
+      });
+    </script>
+    
+    <!-- This is a replit script which adds a banner on the top of the page when opened in development mode outside the replit environment -->
+    <script type="text/javascript" src="https://replit.com/public/js/replit-dev-banner.js"></script>
+  </body>
+</html>
